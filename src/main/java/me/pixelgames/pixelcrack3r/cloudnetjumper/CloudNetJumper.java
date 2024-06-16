@@ -1,6 +1,8 @@
 package me.pixelgames.pixelcrack3r.cloudnetjumper;
 
 import com.google.gson.*;
+import com.velocitypowered.api.plugin.Plugin;
+import com.velocitypowered.api.proxy.ProxyServer;
 import dev.derklaro.aerogel.Inject;
 import dev.derklaro.aerogel.Singleton;
 import eu.cloudnetservice.driver.provider.CloudServiceProvider;
@@ -8,16 +10,14 @@ import eu.cloudnetservice.ext.platforminject.api.PlatformEntrypoint;
 import eu.cloudnetservice.ext.platforminject.api.stereotype.Dependency;
 import eu.cloudnetservice.ext.platforminject.api.stereotype.PlatformPlugin;
 import me.pixelgames.pixelcrack3r.cloudnetjumper.listeners.OnPlayerConnectionListener;
-import net.md_5.bungee.api.plugin.Plugin;
-import net.md_5.bungee.api.plugin.PluginManager;
 
 import java.io.*;
 
 @Singleton
 @PlatformPlugin(
-        platform = "bungeecord",
+        platform = "velocity",
         name = "CloudNetJumper",
-        pluginFileNames = "bungee.yml",
+        pluginFileNames = "velocity-plugin.json",
         version = "2.0",
         authors = "PixelCrack3r",
         description = "A plugin to force players to connect on specific services.",
@@ -28,17 +28,17 @@ public final class CloudNetJumper implements PlatformEntrypoint {
     private static CloudNetJumper instance;
 
     private final Plugin plugin;
-    private final PluginManager pluginManager;
+    private final ProxyServer server;
     private final CloudServiceProvider cloudServiceProvider;
 
     private JsonObject config;
 
     @Inject
-    public CloudNetJumper(Plugin plugin, PluginManager pluginManager, CloudServiceProvider cloudServiceProvider) {
+    public CloudNetJumper(Plugin plugin, ProxyServer server, CloudServiceProvider cloudServiceProvider) {
         instance = this;
 
         this.plugin = plugin;
-        this.pluginManager = pluginManager;
+        this.server = server;
         this.cloudServiceProvider = cloudServiceProvider;
     }
 
@@ -46,7 +46,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
     public void onLoad() {
         this.loadConfig();
 
-        this.pluginManager.registerListener(this.plugin, new OnPlayerConnectionListener(this.cloudServiceProvider));
+        this.server.getEventManager().register(this, new OnPlayerConnectionListener(this.server, this.cloudServiceProvider));
     }
 
     @Override
@@ -64,7 +64,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
 
     public void loadConfig() {
         try {
-            File file = new File("./plugins/" + this.plugin.getDescription().getName() + "/configuration.json");
+            File file = new File("./plugins/" + this.plugin.name() + "/configuration.json");
             if(!file.exists()) {
                 if(!file.getParentFile().exists()) file.getParentFile().mkdirs();
                 file.createNewFile();
@@ -83,7 +83,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
         try {
             String config = gson.toJson(this.config);
 
-            PrintWriter writer = new PrintWriter(new FileWriter("./plugins/" + this.plugin.getDescription().getName() + "/configuration.json"));
+            PrintWriter writer = new PrintWriter(new FileWriter("./plugins/" + this.plugin.name() + "/configuration.json"));
             writer.println(config);
             writer.flush();
             writer.close();
@@ -92,8 +92,6 @@ public final class CloudNetJumper implements PlatformEntrypoint {
             e.printStackTrace();
         }
     }
-
-    public PluginManager getPluginManager() { return this.pluginManager; }
 
     public static CloudNetJumper getInstance() {
         return instance;
