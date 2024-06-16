@@ -1,6 +1,0 @@
-depends: [CloudNet-Bridge]
-author: PixelCrack3r
-name: CloudNetJumper
-description: A plugin to force players to connect on specific services.
-main: me.pixelgames.pixelcrack3r.cloudnetjumper.GeneratedBungeecordCloudNetJumperEntrypoint
-version: '2.0'
