@@ -16,8 +16,6 @@ import java.util.logging.Logger;
 
 public class OnPlayerConnectionListener {
 
-    private final static Logger LOGGER = LogManager.getLogManager().getLogger("CloudNetJumper");
-
     private final CloudServiceProvider cloudServiceProvider;
     private final ProxyServer server;
 
@@ -32,10 +30,10 @@ public class OnPlayerConnectionListener {
         // if(e.getReason() != ServerConnectEvent.Reason.JOIN_PROXY && e.getReason() != ServerConnectEvent.Reason.LOBBY_FALLBACK) return;
         ServiceInfoSnapshot fallback = this.cloudServiceProvider.serviceByName(CloudNetJumper.getInstance().getConfig().get("forceFallbackService").getAsString());
         if(fallback != null) {
-            LOGGER.info("Forcing player " + e.getPlayer().getUsername() + " to join on " + fallback.name());
+            info("Forcing player " + e.getPlayer().getUsername() + " to join on " + fallback.name());
             Optional<RegisteredServer> fallbackServer = this.server.getServer(fallback.name());
             if(!fallbackServer.isPresent()) {
-                LOGGER.warning("No matching fallback for " + fallback.name() + " found.");
+                warning("No matching fallback for " + fallback.name() + " found.");
                 this.evadeIfSet(e);
                 return;
             }
@@ -52,5 +50,13 @@ public class OnPlayerConnectionListener {
             e.getPlayer().disconnect(Component.text("§cWe are sorry, but we couldn't connect you to a valid fallback"));
             e.setInitialServer(null);
         }
+    }
+
+    public void info(String message) {
+        this.server.getConsoleCommandSource().sendPlainMessage("[INFO] " + message);
+    }
+
+    public void warning(String message) {
+        this.server.getConsoleCommandSource().sendPlainMessage("[WARN] " + message);
     }
 }
