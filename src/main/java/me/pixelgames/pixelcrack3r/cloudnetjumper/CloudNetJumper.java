@@ -9,6 +9,7 @@ import eu.cloudnetservice.driver.provider.CloudServiceProvider;
 import eu.cloudnetservice.ext.platforminject.api.PlatformEntrypoint;
 import eu.cloudnetservice.ext.platforminject.api.stereotype.Dependency;
 import eu.cloudnetservice.ext.platforminject.api.stereotype.PlatformPlugin;
+import jakarta.inject.Named;
 import me.pixelgames.pixelcrack3r.cloudnetjumper.listeners.OnPlayerConnectionListener;
 
 import java.io.*;
@@ -18,7 +19,7 @@ import java.io.*;
         platform = "velocity",
         name = "CloudNetJumper",
         pluginFileNames = "velocity-plugin.json",
-        version = "2.0",
+        version = "@version@",
         authors = "PixelCrack3r",
         description = "A plugin to force players to connect on specific services.",
         dependencies = @Dependency(name = "CloudNet-Bridge")
@@ -27,14 +28,14 @@ public final class CloudNetJumper implements PlatformEntrypoint {
 
     private static CloudNetJumper instance;
 
-    private final Plugin plugin;
+    private final Object plugin;
     private final ProxyServer server;
     private final CloudServiceProvider cloudServiceProvider;
 
     private JsonObject config;
 
     @Inject
-    public CloudNetJumper(Plugin plugin, ProxyServer server, CloudServiceProvider cloudServiceProvider) {
+    public CloudNetJumper(@Named("plugin") Object plugin, ProxyServer server, CloudServiceProvider cloudServiceProvider) {
         instance = this;
 
         this.plugin = plugin;
@@ -46,7 +47,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
     public void onLoad() {
         this.loadConfig();
 
-        this.server.getEventManager().register(this, new OnPlayerConnectionListener(this.server, this.cloudServiceProvider));
+        this.server.getEventManager().register(this.plugin, new OnPlayerConnectionListener(this.server, this.cloudServiceProvider));
     }
 
     @Override
@@ -64,7 +65,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
 
     public void loadConfig() {
         try {
-            File file = new File("./plugins/" + this.plugin.name() + "/configuration.json");
+            File file = new File("./plugins/" + this.getName() + "/configuration.json");
             if(!file.exists()) {
                 if(!file.getParentFile().exists()) file.getParentFile().mkdirs();
                 file.createNewFile();
@@ -83,7 +84,7 @@ public final class CloudNetJumper implements PlatformEntrypoint {
         try {
             String config = gson.toJson(this.config);
 
-            PrintWriter writer = new PrintWriter(new FileWriter("./plugins/" + this.plugin.name() + "/configuration.json"));
+            PrintWriter writer = new PrintWriter(new FileWriter("./plugins/" + this.getName() + "/configuration.json"));
             writer.println(config);
             writer.flush();
             writer.close();
@@ -91,6 +92,10 @@ public final class CloudNetJumper implements PlatformEntrypoint {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public String getName() {
+        return "CloudNetJumper";
     }
 
     public static CloudNetJumper getInstance() {
